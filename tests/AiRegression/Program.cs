@@ -22,16 +22,21 @@ internal static class Program {
 
     /// <summary>Serves one canned response per request and records what the client sent.</summary>
     private sealed class FakeServer : IDisposable {
-        private readonly HttpListener listener = new();
+        private readonly HttpListener listener;
         private readonly Func<Captured, (int Status, string ContentType, string Body)> respond;
         public readonly List<Captured> Requests = new();
         public string Url { get; }
         public FakeServer(Func<Captured, (int, string, string)> respond) {
             this.respond = respond;
-            var port = new Random().Next(40000, 60000);
-            this.Url = $"http://127.0.0.1:{port}/";
-            this.listener.Prefixes.Add(this.Url);
-            this.listener.Start();
+            // A random port can be taken or reserved by Windows (excluded port ranges), so try a few.
+            for (var attempt = 1; ; attempt++) {
+                var port = Random.Shared.Next(40000, 60000);
+                var url = $"http://127.0.0.1:{port}/";
+                var candidate = new HttpListener();
+                candidate.Prefixes.Add(url);
+                try { candidate.Start(); this.listener = candidate; this.Url = url; break; }
+                catch (HttpListenerException) when (attempt < 10) { candidate.Close(); }
+            }
             _ = Task.Run(this.Loop);
         }
         private async Task Loop() {
