@@ -1,6 +1,6 @@
 # Changelog / 更新说明
 
-## Unreleased — Plugin 1.9.0 · Desktop 1.7.0
+## Plugin 1.9.0 · Desktop 1.7.0 — 2026-12-10
 
 - Retiring encryption v1, step one. Plugin: new configurations no longer accept clients using the old encryption (v1); saved configurations keep their choice. When every trusted device has used v2, the Connection tab offers **Turn off v1** and the chat shows a one-time hint. Each v1 connection is logged as a warning. Plugin 2.0 (planned for 2027-03) removes v1.
 - Desktop: no longer falls back to the old encryption. A plugin older than 1.8.0 gets a message asking to update it in the Dalamud plugin installer.
