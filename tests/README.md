@@ -38,13 +38,13 @@ The opt-in Windows suite also tests update progress, the nonmodal banner, releas
 
 ## CN plugin item-link regression
 
-`PluginChatRegression` reads an installed CN `game/sqpack` directory without starting Dalamud, connecting to the game or sending chat. It checks the two reported items, equipment restrictions without an English sheet, metadata failure caching, chat fallback preserving text/raw bytes, and the plugin's chat converter (item details limited to the linked text, icons, italics and fallback colour). Override `DalamudLibPath` for a different local CN runtime version; pass the same directory at runtime for dependency resolution.
+`PluginChatRegression` reads an installed CN `game/sqpack` directory without starting Dalamud, connecting to the game or sending chat. It checks the two reported items, equipment restrictions without an English sheet, metadata failure caching, chat fallback preserving text/raw bytes, and the plugin's chat converter (item details limited to the linked text, icons, italics and fallback colour). The build references Dalamud from `DALAMUD_HOME`, otherwise `%APPDATA%\XIVLauncherCN\addon\Hooks\dev\` (then the global launcher's `dev` folder), and stops with an error if `Dalamud.dll` is not there. Override `DalamudLibPath` for another runtime; pass the same directory at runtime for dependency resolution.
 
 ```powershell
 dotnet run --project tests/PluginChatRegression -c Release -- '<game>/sqpack' '<CN Dalamud library directory>'
 ```
 
-The 2026-09-19 check passed all seven checks against CN Dalamud 15.0.3.5 and the installed CN data. The unavailable English ClassJob sheet reproduced the same `UnsupportedLanguageException` found in the live plugin log at 15:17:24 and 15:17:55. Original dropped messages never reached desktop storage and cannot be recovered from its history.
+The 2026-12-10 run passed all eight checks against the CN `dev` Dalamud and installed CN data. The 2026-09-19 check passed all seven checks against CN Dalamud 15.0.3.5 and the installed CN data. The unavailable English ClassJob sheet reproduced the same `UnsupportedLanguageException` found in the live plugin log at 15:17:24 and 15:17:55. Original dropped messages never reached desktop storage and cannot be recovered from its history.
 
 ## Plugin network limits
 
