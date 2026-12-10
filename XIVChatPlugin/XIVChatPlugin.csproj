@@ -4,7 +4,7 @@
         <AssemblyName>XIVChatNext</AssemblyName>
         <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>
-        <Version>1.8.0</Version>
+        <Version>1.8.1</Version>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
         <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
@@ -27,13 +27,11 @@
         <None Include="Resources\icon.png" CopyToOutputDirectory="PreserveNewest" TargetPath="images\icon.png" />
     </ItemGroup>
     <Target Name="CopyNativeLibraries" AfterTargets="AfterBuild">
-        <Copy SourceFiles="$(OutDir)runtimes\win-x64\native\libsodium.dll" DestinationFolder="$(OutDir)" />
-        <Copy SourceFiles="Resources\lib\xivchat_native_tools.dll" DestinationFolder="$(OutDir)" />
-    </Target>
+        <Copy SourceFiles="$(OutDir)runtimes\win-x64\native\libsodium.dll" DestinationFolder="$(OutDir)" />    </Target>
     <Target Name="CleanUnwantedOutputs" AfterTargets="CopyNativeLibraries" BeforeTargets="DefaultDalamudPackagerRelease;DefaultDalamudPackagerDebug">
         <ItemGroup>
             <UnwantedRuntimeFiles Include="$(OutDir)runtimes\linux*\**\*.*;$(OutDir)runtimes\osx*\**\*.*;$(OutDir)runtimes\win-x86\**\*.*;$(OutDir)runtimes\win-arm64\**\*.*" />
-            <UnwantedFiles Include="$(OutDir)*.config;$(OutDir)XIVChat.json" />
+            <UnwantedFiles Include="$(OutDir)*.config;$(OutDir)XIVChat.json;$(OutDir)xivchat_native_tools.dll" />
             <UnwantedFiles Include="$(OutDir)*.pdb" Condition="'$(Configuration)' == 'Release'" />
         </ItemGroup>
         <Delete Files="@(UnwantedRuntimeFiles);@(UnwantedFiles)" />

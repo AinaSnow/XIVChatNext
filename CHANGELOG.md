@@ -1,5 +1,10 @@
 # Changelog / 更新说明
 
+## Plugin 1.8.1 — 2026-12-10
+
+- Plugin: removed the unused native library `xivchat_native_tools.dll`, which some antivirus software flagged as a false positive (`Win32.Trojan.Gencirc`) and deleted. Nothing in the plugin called it, so behaviour is unchanged.
+- 插件：移除未使用的原生库 `xivchat_native_tools.dll`。部分杀毒软件会把它误报为 `Win32.Trojan.Gencirc` 并删除。插件没有调用这个库，功能不变。
+
 ## Desktop 1.6.2 — 2026-10-19
 
 - Desktop: **Free copy** for copying across messages. A toggle in conversation and channel headers (and popout menus) shows the chat as plain text, one line per loaded message, so any range can be selected and copied. Names are hidden in streamer mode as on screen, and changing streamer mode turns it off.
