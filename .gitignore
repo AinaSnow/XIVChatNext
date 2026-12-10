@@ -82,6 +82,8 @@ tests/*
 !tests/DesktopPrivacySmoke.cs
 !tests/DesktopPrivacySmoke.targets
 !tests/README.md
+!tests/Run-Regressions.ps1
+!tests/CleanInstall/
 docs/verification/
 docs/design/
 docs/*PLAN*.md

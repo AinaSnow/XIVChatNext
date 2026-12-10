@@ -4,6 +4,10 @@ The `Windows` GitHub Actions workflow builds the desktop client and plugin and r
 
 Run from the repository root with the SDKs described in [BUILD](../docs/development/BUILD.md).
 
+To run every console suite at once and get a summary, use `./tests/Run-Regressions.ps1`. Add `-Game` to also build the plugin against the installed CN Dalamud and run `PluginChatRegression` against the CN game folder found in the launcher configuration (`-GamePath` and `-DalamudPath` override them). Run it with `-Game` after every game patch or Dalamud update; see [MAINTENANCE](../docs/development/MAINTENANCE.md).
+
+一次运行全部控制台检查：`./tests/Run-Regressions.ps1`。加 `-Game` 会再用本机国服 Dalamud 编译插件，并用启动器配置里的国服游戏目录运行 `PluginChatRegression`（可用 `-GamePath`、`-DalamudPath` 指定）。每次游戏或 Dalamud 更新后都带 `-Game` 跑一遍，详见[维护清单](../docs/development/MAINTENANCE.md#简体中文)。
+
 ```powershell
 dotnet run --project tests/PrivacyRegression/PrivacyRegression.csproj -c Release
 ```
