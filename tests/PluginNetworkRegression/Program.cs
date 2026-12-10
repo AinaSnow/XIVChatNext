@@ -86,6 +86,18 @@ internal static class Program {
             Check(!downgrade.Plugin.Accepted && downgrade.Plugin.Refusal!.Contains("protocol 2"), "The plugin refuses v1 from a client that has used v2");
             Check(!(await Negotiate([1, 2, 3], clientKey, pluginKey, true, Never)).Plugin.Accepted, "The plugin refuses an unknown protocol magic");
 
+            // Retiring v1: defaults and the hint that it can be turned off.
+            Check(!ProtocolNegotiation.ResolveAllowLegacy(null, 3), "New configurations turn v1 off");
+            Check(ProtocolNegotiation.ResolveAllowLegacy(null, 2) && ProtocolNegotiation.ResolveAllowLegacy(null, 0),
+                "Configurations saved before the setting existed keep v1 on");
+            Check(!ProtocolNegotiation.ResolveAllowLegacy(false, 2) && ProtocolNegotiation.ResolveAllowLegacy(true, 3), "A saved v1 choice is kept");
+            byte[] first = [1], second = [2];
+            Func<byte[], bool> onlyFirst = key => key.SequenceEqual(first);
+            Check(ProtocolNegotiation.LegacyNoLongerNeeded(true, [first], onlyFirst), "v1 can be turned off once every trusted device has used v2");
+            Check(!ProtocolNegotiation.LegacyNoLongerNeeded(true, [first, second], onlyFirst), "No hint while a trusted device has only used v1");
+            Check(!ProtocolNegotiation.LegacyNoLongerNeeded(true, [], onlyFirst), "No hint without trusted devices");
+            Check(!ProtocolNegotiation.LegacyNoLongerNeeded(false, [first], onlyFirst), "No hint once v1 is off");
+
             ServerMessage Message(int i) => new(DateTime.UnixEpoch.AddSeconds(i), ChatType.Say, [], [], []) { Sequence = i };
             (ServerMessage, int)[] Sized(params int[] sizes) => sizes.Select((size, i) => (Message(i), size)).ToArray();
             Check(!BacklogBatches.Split(Sized()).Any(), "An empty backlog sends nothing");

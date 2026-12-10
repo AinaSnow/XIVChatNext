@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -11,6 +12,15 @@ namespace XIVChatPlugin {
     internal static class ProtocolNegotiation {
         internal sealed record Outcome(byte[]? RemoteKey, ISecureChannel? Channel, string? Refusal) {
             internal bool Accepted => this.Channel != null;
+        }
+
+        /// <summary>The saved v1 choice, or for a configuration without one: on for files written before configuration version 3 (they relied on the old default), off for new ones.</summary>
+        internal static bool ResolveAllowLegacy(bool? saved, int configVersion) => saved ?? configVersion < 3;
+
+        /// <summary>True when v1 is still allowed, there is a trusted device, and every trusted device has completed protocol 2, so turning v1 off locks nobody out.</summary>
+        internal static bool LegacyNoLongerNeeded(bool allowLegacy, IEnumerable<byte[]> trustedKeys, Func<byte[], bool> usedProtocol2) {
+            var keys = trustedKeys.ToArray();
+            return allowLegacy && keys.Length > 0 && keys.All(usedProtocol2);
         }
 
         /// <param name="usedProtocol2">Whether this client key has completed protocol 2 before; such a key is refused over protocol 1.</param>

@@ -350,7 +350,7 @@ namespace XIVChatPlugin {
                     using var handshakeTimeout = CancellationTokenSource.CreateLinkedTokenSource(client.TokenSource.Token);
                     handshakeTimeout.CancelAfter(TimeSpan.FromSeconds(5));
                     if (!requiresMagic) { client.Disconnect("Connections must start with a protocol magic."); return; }
-                    var outcome = await ProtocolNegotiation.AcceptAsync(client, this._plugin.Config.KeyPair!, this._plugin.Config.AllowLegacyProtocol,
+                    var outcome = await ProtocolNegotiation.AcceptAsync(client, this._plugin.Config.KeyPair!, this._plugin.Config.LegacyProtocolAllowed,
                         key => this._plugin.Config.SecureClientKeys.ContainsKey(Convert.ToHexString(key)), handshakeTimeout.Token);
                     if (!outcome.Accepted) { client.Disconnect(outcome.Refusal); return; }
                     var remoteKey = outcome.RemoteKey!;
@@ -377,7 +377,15 @@ namespace XIVChatPlugin {
 
                     if (handshaking) { this._connectionGate.EndHandshake(source!); handshaking = false; }
                     if (trustRequested) { this._connectionGate.EndTrustRequest(source!); trustRequested = false; }
-                    if (client.Protocol == 2 && this._plugin.Config.SecureClientKeys.TryAdd(Convert.ToHexString(remoteKey), 0)) this._saveConfig = true;
+                    if (client.Protocol == 2 && this._plugin.Config.SecureClientKeys.TryAdd(Convert.ToHexString(remoteKey), 0)) {
+                        this._saveConfig = true;
+                        this._plugin.ShowLegacyProtocolHint();
+                    }
+                    if (client.Protocol == 1) {
+                        var name = this._plugin.Config.TrustedKeys.Values.FirstOrDefault(entry => entry.Item2.SequenceEqual(remoteKey))?.Item1;
+                        Plugin.Log.Warning("{Device} connected with old encryption v1 (no replay protection). Update it to Desktop 1.6.0 or later; v1 will be removed in plugin 2.0.",
+                            name ?? Convert.ToHexString(remoteKey));
+                    }
                     client.Connected = true;
                     client.Ready = true;
                     this._awaitingState[id] = 0;

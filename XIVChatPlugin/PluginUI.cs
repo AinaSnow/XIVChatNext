@@ -105,7 +105,7 @@ namespace XIVChatPlugin {
         private string? lanError;
         private bool Chinese => this.Plugin.Config.UiLanguage == 1 ||
             (this.Plugin.Config.UiLanguage == 0 && System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase));
-        private string T(string chinese, string english) => this.Chinese ? chinese : english;
+        internal string T(string chinese, string english) => this.Chinese ? chinese : english;
 
         private void DrawInner() {
             this.AcceptPending();
@@ -169,12 +169,20 @@ namespace XIVChatPlugin {
                 this.Plugin.Config.AcceptNewClients = acceptNew; this.Plugin.Config.Save();
             }
             ImGui.TextWrapped(this.T("新设备仍需要核对公钥并确认信任。关闭后仅允许已信任设备。", "New devices still require matching public keys and trust approval. When disabled, only trusted devices can connect."));
-            var legacy = this.Plugin.Config.AllowLegacyProtocol;
+            var legacy = this.Plugin.Config.LegacyProtocolAllowed;
             if (ImGui.Checkbox(this.T("允许旧版加密 (v1) 的客户端", "Allow clients using old encryption (v1)") + "##legacy-protocol", ref legacy)) {
                 this.Plugin.Config.AllowLegacyProtocol = legacy; this.Plugin.Config.Save();
             }
-            ImGui.TextWrapped(this.T("客户端 1.6.0 起使用加密 v2：每次连接使用新密钥，并拒绝重放的消息。旧客户端只支持 v1。所有设备都更新后，建议关闭此项。用过 v2 的设备不会再被接受以 v1 连接。",
-                "Desktop 1.6.0 and later use encryption v2: new keys for every connection and rejection of replayed packets. Older clients only support v1. Turn this off once every device is updated. A device that has used v2 is never accepted over v1 again."));
+            ImGui.TextWrapped(this.T("客户端 1.6.0 起使用加密 v2：每次连接使用新密钥，并拒绝重放的消息。旧客户端只支持 v1。所有设备都更新后，建议关闭此项。用过 v2 的设备不会再被接受以 v1 连接。插件 2.0 将移除 v1。",
+                "Desktop 1.6.0 and later use encryption v2: new keys for every connection and rejection of replayed packets. Older clients only support v1. Turn this off once every device is updated. A device that has used v2 is never accepted over v1 again. Plugin 2.0 removes v1."));
+            if (this.Plugin.Config.LegacyProtocolNoLongerNeeded) {
+                ImGui.PushStyleColor(ImGuiCol.Text, Colours.Primary);
+                ImGui.TextWrapped(this.T("所有已信任设备都已使用 v2，可以关闭 v1。", "Every trusted device uses v2, so v1 can be turned off."));
+                ImGui.PopStyleColor();
+                if (ImGui.Button(this.T("关闭 v1", "Turn off v1") + "##legacy-off")) {
+                    this.Plugin.Config.AllowLegacyProtocol = false; this.Plugin.Config.Save();
+                }
+            }
             if (ImGui.CollapsingHeader(this.T("中继连接", "Relay") + "###relay")) {
                 var allowRelay = this.Plugin.Config.AllowRelayConnections;
                 if (ImGui.Checkbox(this.T("启用中继", "Enable relay") + "##allow-relay", ref allowRelay)) {

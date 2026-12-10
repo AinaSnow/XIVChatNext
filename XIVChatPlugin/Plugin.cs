@@ -126,6 +126,22 @@ namespace XIVChatPlugin {
             });
 
             this.Ipcs.Add(new Ipc.PeepingTom(this));
+
+            this.ClientState.Login += this.ShowLegacyProtocolHint;
+            this.ShowLegacyProtocolHint();
+        }
+
+        /// <summary>Once ever, when v1 is still on but every trusted device has used v2, says in chat that it can be turned off.</summary>
+        internal void ShowLegacyProtocolHint() {
+            if (this.Config.LegacyProtocolHintShown || !this.Config.LegacyProtocolNoLongerNeeded) return;
+            this.Framework.RunOnFrameworkThread(() => {
+                if (this._disposedValue || this.Config.LegacyProtocolHintShown || !this.ClientState.IsLoggedIn || !this.Config.LegacyProtocolNoLongerNeeded) return;
+                this.Config.LegacyProtocolHintShown = true;
+                this.Config.Save();
+                this.ChatGui.Print(this.Ui.T(
+                    "[XIVChat] 所有已信任设备都已使用加密 v2。可以在 /xivchat →“连接”中关闭“允许旧版加密 (v1) 的客户端”。",
+                    "[XIVChat] Every trusted device now uses encryption v2. You can turn off \"Allow clients using old encryption (v1)\" in /xivchat > Connection."));
+            });
         }
 
         public void Dispose() {
@@ -141,6 +157,7 @@ namespace XIVChatPlugin {
             this.Interface.UiBuilder.Draw -= this.Ui.Draw;
             this.Interface.UiBuilder.OpenConfigUi -= this.Ui.OpenSettings;
             this.CommandManager.RemoveHandler("/xivchat");
+            this.ClientState.Login -= this.ShowLegacyProtocolHint;
             this.Functions.Dispose();
 
             foreach (var ipc in this.Ipcs) {
