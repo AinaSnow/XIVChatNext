@@ -184,7 +184,8 @@ namespace XIVChat_Desktop {
                 }
                 var stream = await Open();
 
-                // Protocol 2 first. A protocol 1 plugin closes the connection when it sees the new magic.
+                // Protocol 2 only. A protocol 1 plugin (before 1.8.0) closes the connection when it sees the new magic; the client
+                // no longer falls back to protocol 1, which has no replay protection or forward secrecy.
                 using var handshakeTimeout = CancellationTokenSource.CreateLinkedTokenSource(this.cancel.Token);
                 handshakeTimeout.CancelAfter(TimeSpan.FromSeconds(5));
                 byte[] remoteKey;
@@ -194,19 +195,10 @@ namespace XIVChat_Desktop {
                     var secure = await KeyExchangeV2.ClientHandshake(this.app.Config.KeyPair, stream, handshakeTimeout.Token);
                     remoteKey = secure.RemotePublicKey; channel = secure.Channel;
                 } catch (KeyExchangeV2.NotSupportedByPeerException) {
-                    stream = await Open();
-                    handshakeTimeout.CancelAfter(TimeSpan.FromSeconds(5));
-                    await stream.WriteAsync(KeyExchangeV2.LegacyMagic, handshakeTimeout.Token);
-                    var legacy = await KeyExchange.ClientHandshake(this.app.Config.KeyPair, stream, handshakeTimeout.Token);
-                    remoteKey = legacy.RemotePublicKey; channel = new LegacySecureChannel(legacy.Keys);
-                    if (this.app.Config.TrustedKeys.Any(trusted => trusted.Protocol >= 2 && trusted.Key.SequenceEqual(remoteKey))) {
-                        FailureMessage = SetupText.T("这个插件以前使用加密 v2，这次却只接受旧版加密。可能有人在拦截连接，或插件被换成了旧版本。已停止连接。",
-                            "This plugin used encryption v2 before but now only offers the old encryption. The connection may be intercepted, or the plugin was downgraded. Connection stopped.");
-                        goto Close;
-                    }
-                    this.DispatchIfCurrent(() => this.app.Window.AddSystemMessage(SetupText.T(
-                        "游戏插件使用旧版加密 (v1)。请把插件更新到 1.8.0 或以上，以获得每次连接独立的密钥和防重放保护。",
-                        "The game plugin uses the old encryption (v1). Update the plugin to 1.8.0 or later for per-connection keys and replay protection.")));
+                    FailureMessage = SetupText.T(
+                        "游戏插件版本过旧，只支持旧版加密 (v1)，本客户端已不再支持。请在 Dalamud 插件管理中把 XIVChatNext Server 更新到 1.8.0 或以上，然后重新连接。",
+                        "The game plugin is too old: it only supports the old encryption (v1), which this client no longer accepts. Update XIVChatNext Server to 1.8.0 or later in the Dalamud plugin installer, then reconnect.");
+                    goto Close;
                 }
                 handshakeTimeout.CancelAfter(Timeout.InfiniteTimeSpan);
                 this.Protocol = channel.Protocol;

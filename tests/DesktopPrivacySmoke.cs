@@ -564,7 +564,11 @@ internal sealed class DesktopPrivacySmokeApp : App {
                 var served = Task.Run(async () => {
                     try {
                         for (var attempt = 0; attempt < 2; attempt++) {
-                            using var socket = await listener.AcceptTcpClientAsync();
+                            // A second connection only comes from a client that falls back to protocol 1.
+                            using var acceptTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(attempt == 0 ? 20 : 2));
+                            System.Net.Sockets.TcpClient socket;
+                            try { socket = await listener.AcceptTcpClientAsync(acceptTimeout.Token); } catch (OperationCanceledException) { return 0; }
+                            using var accepted = socket;
                             var stream = socket.GetStream();
                             var magic = new byte[3]; await stream.ReadExactlyAsync(magic);
                             XIVChatCommon.ISecureChannel channel;
@@ -593,12 +597,13 @@ internal sealed class DesktopPrivacySmokeApp : App {
             Check(modern.ServedProtocol == 2 && modern.Connection.Protocol == 2, "The client negotiates encryption v2 with an updated plugin");
             Check(config.TrustedKeys.Single(k => k.Key.SequenceEqual(v2Plugin.PublicKey)).Protocol == 2, "The client remembers that the plugin supports encryption v2");
             var downgrade = await ConnectToFakePlugin(v2Plugin, false);
-            Check(downgrade.ServedProtocol == 0 && downgrade.Connection.Protocol == 0 && downgrade.Connection.FailureMessage?.Contains("v2") == true,
+            Check(downgrade.ServedProtocol == 0 && downgrade.Connection.Protocol == 0 && downgrade.Connection.FailureMessage?.Contains("1.8.0") == true,
                 "A plugin that used v2 before is not accepted over the old encryption");
             var v1Plugin = Sodium.PublicKeyBox.GenerateKeyPair();
             config.TrustedKeys.Add(new TrustedKey("fixture v1 plugin", v1Plugin.PublicKey));
             var old = await ConnectToFakePlugin(v1Plugin, false);
-            Check(old.ServedProtocol == 1 && old.Connection.Protocol == 1, "The client falls back to the old encryption for a plugin that never offered v2");
+            Check(old.ServedProtocol == 0 && old.Connection.Protocol == 0 && old.Connection.FailureMessage?.Contains("1.8.0") == true,
+                "The client does not fall back to the old encryption and asks to update a plugin that never offered v2");
             // AI translation and summaries with a fake client: nothing is sent anywhere.
             LocalizationHelper.ApplyLanguage(AppLanguage.English);
             Check(!config.Ai.Enabled, "AI features are off by default");
