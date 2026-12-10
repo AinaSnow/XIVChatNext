@@ -3,7 +3,7 @@
     "Author": "AinaSnow",
     "Name": "XIVChatNext Server",
     "InternalName": "XIVChatNext",
-    "AssemblyVersion": "1.8.1",
+    "AssemblyVersion": "1.9.0",
     "Description": "Connect FFXIV to the XIVChat Next Windows client. Chat, friends, item/map cards and game screenshots, with optional self-hosted relay. English UI by default; Chinese is available in settings.\n\n将 FFXIV 连接到 XIVChat Next 桌面客户端，支持聊天、好友、物品/地图卡片、游戏截图及可选自建中继。默认英文，可在设置中切换中文。",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/AinaSnow/XIVChatNext",
@@ -21,14 +21,14 @@
       "relay"
     ],
     "DownloadCount": 0,
-    "LastUpdate": 1796872529,
-    "DownloadLinkInstall": "https://github.com/AinaSnow/XIVChatNext/releases/download/1.8.1/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/AinaSnow/XIVChatNext/releases/download/1.8.1/latest.zip",
-    "DownloadLinkTesting": "https://github.com/AinaSnow/XIVChatNext/releases/download/1.8.1/latest.zip",
-    "TestingAssemblyVersion": "1.8.1",
+    "LastUpdate": 1796874914,
+    "DownloadLinkInstall": "https://github.com/AinaSnow/XIVChatNext/releases/download/1.9.0/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/AinaSnow/XIVChatNext/releases/download/1.9.0/latest.zip",
+    "DownloadLinkTesting": "https://github.com/AinaSnow/XIVChatNext/releases/download/1.9.0/latest.zip",
+    "TestingAssemblyVersion": "1.9.0",
     "TestingDalamudApiLevel": 15,
     "IsTestingExclusive": false,
     "IconUrl": "https://raw.githubusercontent.com/AinaSnow/XIVChatNext/main/XIVChatPlugin/Resources/icon.png",
-    "Changelog": "Plugin 1.8.1 removes the unused native library xivchat_native_tools.dll, which some antivirus software flagged as a false positive (Win32.Trojan.Gencirc) and deleted. Behaviour is unchanged; the desktop client does not need updating.\n\n插件 1.8.1 移除了未使用的原生库 xivchat_native_tools.dll，部分杀毒软件会把它误报为 Win32.Trojan.Gencirc 并删除。功能不变，客户端无需更新。"
+    "Changelog": "Plugin 1.9.0 starts retiring the old encryption (v1): new configurations turn v1 off, saved configurations keep their choice, and once every trusted device has used v2 the Connection tab offers Turn off v1. Each v1 connection is logged. Plugin 2.0 (planned for 2027-03) removes v1. Also updates MessagePack to 3.1.9 (GHSA-qhrr-8q5h-9q3h). Update the desktop client to 1.7.0 at the same time.\n\n插件 1.9.0 开始停用旧版加密 (v1)：新配置默认关闭 v1，已有配置保持原选择；所有已信任设备都用过 v2 后，“连接”页提供“关闭 v1”按钮。每次 v1 连接都会记录日志。插件 2.0（计划 2027-03）将移除 v1。同时把 MessagePack 升级到 3.1.9（GHSA-qhrr-8q5h-9q3h）。请同时把客户端更新到 1.7.0。"
   }
 ]
