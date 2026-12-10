@@ -1,5 +1,14 @@
 # Changelog / 更新说明
 
+## Unreleased — Plugin 1.9.0 · Desktop 1.7.0
+
+- Retiring encryption v1, step one. Plugin: new configurations no longer accept clients using the old encryption (v1); saved configurations keep their choice. When every trusted device has used v2, the Connection tab offers **Turn off v1** and the chat shows a one-time hint. Each v1 connection is logged as a warning. Plugin 2.0 (planned for 2027-03) removes v1.
+- Desktop: no longer falls back to the old encryption. A plugin older than 1.8.0 gets a message asking to update it in the Dalamud plugin installer.
+- Updated MessagePack to 3.1.9 for a denial-of-service issue with crafted nested arrays (GHSA-qhrr-8q5h-9q3h).
+- 停用加密 v1 第一步。插件：新配置默认不再接受使用旧版加密 (v1) 的客户端，已保存的配置保持原选择。所有已信任设备都用过 v2 后，“连接”页提供“关闭 v1”按钮，聊天栏也会提示一次。每次 v1 连接都会在日志里警告。插件 2.0（计划 2027-03）将移除 v1。
+- 客户端：不再回退到旧版加密。连接 1.8.0 以前的插件时，提示在 Dalamud 插件管理中更新插件。
+- MessagePack 升级到 3.1.9，修复构造的嵌套数组可导致大量内存分配的问题（GHSA-qhrr-8q5h-9q3h）。
+
 ## Plugin 1.8.1 — 2026-12-10
 
 - Plugin: removed the unused native library `xivchat_native_tools.dll`, which some antivirus software flagged as a false positive (`Win32.Trojan.Gencirc`) and deleted. Nothing in the plugin called it, so behaviour is unchanged.

@@ -68,16 +68,14 @@ Changelogs since 1.3.6 note that installing on a clean machine has not been veri
 
 Record the result in the validation record of the release being tested. Use `-NoNetwork` to confirm the client starts and fails gracefully without a network.
 
-### 3. Retiring encryption v1 (draft, needs a decision)
+### 3. Retiring encryption v1
 
-Protocol 1 has no replay protection or forward secrecy ([CHAT_V2](../protocol/CHAT_V2.md)). Desktop 1.6.0 (2026-10-15) speaks v2; clients before 1.6.0 cannot update themselves. The plugin's **Allow clients using old encryption (v1)** is on by default.
+Protocol 1 has no replay protection or forward secrecy ([CHAT_V2](../protocol/CHAT_V2.md)). Plugins update themselves through Dalamud, so protocol 1 plugins are rare; desktop clients before 1.6.0 cannot update themselves, so protocol 1 clients linger. The plan therefore treats the two directions separately. Decided 2026-12-10.
 
-Proposed steps:
-
-1. **Next plugin release (1.9.0):** new configurations default to v1 off; saved configurations keep their choice. The Devices tab says how many trusted devices last used v1, and the plugin log warns once per v1 connection.
-2. **About three months later**, or once the maintainer's devices show no v1: plugin 2.0 removes protocol 1; the next desktop release removes the v1 fallback and its warning. Release notes say that pre-1.6.0 clients must be replaced.
-
-Undecided: the version numbers and the waiting period.
+| Stage | Release | Changes |
+| --- | --- | --- |
+| 1 | Plugin 1.9.0 · Desktop 1.7.0 | Plugin: v1 off in new configurations (configuration version 3), saved choices kept; when every trusted device has used v2, the Connection tab offers **Turn off v1** and the chat shows a one-time hint; each v1 connection is logged as a warning. Desktop: no v1 fallback; a protocol 1 plugin gets a message to update it to 1.8.0 or later. |
+| 2 | Plugin 2.0, 2027-03 | Remove protocol 1 from the plugin. Announce it in the release notes from 1.9.0 on. |
 
 ---
 
@@ -147,13 +145,11 @@ Undecided: the version numbers and the waiting period.
 
 结果记在对应版本的验证记录里。加 `-NoNetwork` 可以检查没有网络时客户端能正常启动并给出提示。
 
-### 3. 停用加密 v1（草案，待定）
+### 3. 停用加密 v1
 
-v1 没有防重放和前向保密（见 [CHAT_V2](../protocol/CHAT_V2.md)）。客户端 1.6.0（2026-10-15）起使用 v2；1.6.0 之前的客户端不能自动更新。插件的“允许旧版加密 (v1) 的客户端”目前默认开启。
+v1 没有防重放和前向保密（见 [CHAT_V2](../protocol/CHAT_V2.md)）。插件通过 Dalamud 自动更新，只支持 v1 的插件已经很少；1.6.0 之前的客户端不能自动更新，只支持 v1 的客户端会长期存在。所以两个方向分开处理。2026-12-10 确定。
 
-建议步骤：
-
-1. **下一个插件版本（1.9.0）：**新配置默认关闭 v1，已保存的配置保持原选择。“设备”页显示有几台已信任设备最近一次用的是 v1，每次 v1 连接在插件日志里警告一次。
-2. **约三个月后**，或者维护者的设备都已不再使用 v1 时：插件 2.0 移除 v1；下一个客户端版本移除 v1 回退和相关提示。更新说明写明 1.6.0 之前的客户端必须换新。
-
-待定：具体版本号和等待时长。
+| 阶段 | 版本 | 内容 |
+| --- | --- | --- |
+| 1 | 插件 1.9.0 · 客户端 1.7.0 | 插件：新配置默认关闭 v1（配置版本 3），已保存的选择保留；所有已信任设备都用过 v2 时，“连接”页提供“关闭 v1”按钮，聊天栏提示一次；每次 v1 连接写日志警告。客户端：移除 v1 回退，遇到只支持 v1 的插件时提示更新到 1.8.0 或以上。 |
+| 2 | 插件 2.0，2027-03 | 插件移除 v1。从 1.9.0 起在更新说明中预告。 |

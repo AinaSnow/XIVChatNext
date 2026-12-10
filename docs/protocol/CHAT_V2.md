@@ -45,10 +45,10 @@ Each direction has its own key. A frame is a 4-byte little-endian ciphertext len
 
 ### Compatibility and downgrade protection
 
-- A protocol 1 plugin closes the connection when it reads the new magic. The client then reconnects with protocol 1 and warns that the plugin should be updated.
+- A protocol 1 plugin closes the connection when it reads the new magic. Desktop 1.6.x then reconnected with protocol 1 and warned; from Desktop 1.7.0 the client does not fall back and asks for the plugin to be updated to 1.8.0 or later.
 - The client records the highest protocol completed with each trusted plugin. After protocol 2 has succeeded, it refuses a protocol 1 fallback to that plugin and reports a possible interception or downgrade.
 - The plugin records each client key that completed protocol 2 and refuses protocol 1 from that key, which also blocks protocol 1 replays that impersonate an updated client. Removing trust for a device clears this record.
-- **Allow clients using old encryption (v1)** (on by default) controls whether the plugin accepts protocol 1 at all. Turn it off once every client is on Desktop 1.6.0 or later.
+- **Allow clients using old encryption (v1)** controls whether the plugin accepts protocol 1 at all. From plugin 1.9.0 it is off in new configurations; saved configurations keep their choice (on if they never saved one). When every trusted device has completed protocol 2, the Connection tab offers to turn it off and the chat shows a one-time hint. Each protocol 1 connection is logged as a warning. Plugin 2.0 removes protocol 1.
 
 `tests/ProtocolRegression` covers both directions, cross-connection and in-connection replay, reordering, tampering, oversized frames, client and plugin impersonation, low-order keys and detection of a protocol 1 plugin.
 
@@ -66,9 +66,9 @@ Each direction has its own key. A frame is a 4-byte little-endian ciphertext len
 
 **兼容与防降级：**
 
-- 旧插件读到新魔数会断开，客户端随后改用 v1 重连，并提示更新插件。
+- 旧插件读到新魔数会断开。客户端 1.6.x 随后改用 v1 重连并提示；客户端 1.7.0 起不再回退，直接提示把插件更新到 1.8.0 或以上。
 - 客户端会记住每个已信任插件用过的最高版本。用过 v2 之后，再遇到只接受 v1 的情况会停止连接，并提示可能被拦截或降级。
 - 插件会记住用过 v2 的客户端，之后拒绝它以 v1 连接，这也能挡住冒充已更新客户端的 v1 重放。取消信任时会一并清除记录。
-- 插件“连接”页的“允许旧版加密 (v1) 的客户端”默认开启。所有客户端都更新到 1.6.0 以上后建议关闭。
+- 插件“连接”页的“允许旧版加密 (v1) 的客户端”决定是否接受 v1。插件 1.9.0 起新配置默认关闭；已保存的配置保持原选择（从未保存过该项的视为开启）。所有已信任设备都用过 v2 时，“连接”页提供一键关闭，聊天栏也会提示一次。每次 v1 连接都在插件日志里记录警告。插件 2.0 将移除 v1。
 
 `tests/ProtocolRegression` 覆盖双向收发、跨连接和连接内重放、乱序、篡改、超长帧、冒充客户端或插件、低阶公钥以及识别旧插件。
