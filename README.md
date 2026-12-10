@@ -15,7 +15,7 @@ A Windows chat workspace for **FINAL FANTASY XIV**, built on [XIVChat](https://x
 | Component | Version | Download |
 | --- | --- | --- |
 | Windows x64 desktop client | **1.6.2** | [Installer (recommended)](https://github.com/AinaSnow/XIVChatNext/releases/download/desktop-1.6.2/XIVChatNext-win-Setup.exe) · [Portable ZIP](https://github.com/AinaSnow/XIVChatNext/releases/download/desktop-1.6.2/XIVChatNext-Desktop-v1.6.2-win-x64.zip) |
-| Dalamud plugin | **1.8.0** | Install through the repository below, or [latest.zip](https://github.com/AinaSnow/XIVChatNext/releases/download/1.8.0/latest.zip) |
+| Dalamud plugin | **1.8.1** | Install through the repository below, or [latest.zip](https://github.com/AinaSnow/XIVChatNext/releases/download/1.8.1/latest.zip) |
 | Optional self-hosted relay | Unchanged | [Existing relay package](https://github.com/AinaSnow/XIVChatNext/releases/tag/1.7.15) |
 
 The installer sets the client up for the current user with desktop and Start menu shortcuts, and later updates it from **Settings → Updates**; the portable ZIP does not update itself. Both include .NET and Windows App SDK dependencies. Runtime language resources are limited to English, Japanese, German, Chinese and French; the application UI supports **English and Simplified Chinese**. Web-based cards use Microsoft Edge WebView2 Runtime.
@@ -57,7 +57,7 @@ Desktop 1.4.0 adds local contact nicknames and a streamer-mode switch for names,
 ./build.ps1 -Component desktop -Configuration Release
 ./build.ps1 -Component plugin -Configuration Release
 ./build.ps1 -Component relay -Configuration Release
-./pack.ps1 -Label release-1.8.0
+./pack.ps1 -Label release-1.8.1
 ```
 
 [Build guide](docs/development/BUILD.md) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md)
@@ -81,7 +81,7 @@ An independent community project based on XIVChat, originally created by Anna. N
 ### 下载与安装
 
 - **客户端 1.6.2**：推荐使用 [安装包](https://github.com/AinaSnow/XIVChatNext/releases/download/desktop-1.6.2/XIVChatNext-win-Setup.exe)，安装后有桌面和开始菜单快捷方式，可在“设置 → 更新”中直接更新；也可以下载 [免安装 ZIP](https://github.com/AinaSnow/XIVChatNext/releases/download/desktop-1.6.2/XIVChatNext-Desktop-v1.6.2-win-x64.zip)，解压后运行 `XIVChat Desktop.exe`（不会自动更新）。
-- **插件 1.8.0**：通过上面的 Dalamud 自定义插件仓库安装 **XIVChatNext Server**，或使用 [插件 ZIP](https://github.com/AinaSnow/XIVChatNext/releases/download/1.8.0/latest.zip)。
+- **插件 1.8.1**：通过上面的 Dalamud 自定义插件仓库安装 **XIVChatNext Server**，或使用 [插件 ZIP](https://github.com/AinaSnow/XIVChatNext/releases/download/1.8.1/latest.zip)。
 - **可选中继**：继续使用 [已有部署包](https://github.com/AinaSnow/XIVChatNext/releases/tag/1.7.15)，本次无需更新中继。
 
 客户端包含 .NET 和 Windows App SDK，保留英、日、德、中、法运行库资源，**应用界面为中英文**。网页卡片需要 Microsoft Edge WebView2 Runtime。插件新配置默认英文，可切换中文或跟随系统，已有选择保留。
